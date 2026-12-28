@@ -1,0 +1,12 @@
+{
+  "name": "inventory-planner",
+  "version": "1.0.0",
+  "description": "Inventory planning calculator: EOQ, reorder point, safety stock, price breaks, ABC analysis",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "author": "Syed Hasibul Alam Siam",
+  "private": true
+}
