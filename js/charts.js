@@ -109,7 +109,7 @@ export function sawChart(saw, plan, Q, size = {}) {
 
 /** ABC Pareto: bars for each item's share, line for cumulative share. */
 export function paretoChart(rows, aCut, bCut, size = {}) {
-  const W = size.w || 680, H = size.h || 320, m = { l: 48, r: 44, t: 14, b: 56 };
+  const W = size.w || 680, H = size.h || 320, m = { l: 48, r: 62, t: 14, b: 56 };
   const n = rows.length;
   if (!n) return "";
   const bw = (W - m.l - m.r) / n;
@@ -121,7 +121,10 @@ export function paretoChart(rows, aCut, bCut, size = {}) {
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pareto chart of annual usage value by item, coloured by ABC class" class="chart" xmlns="http://www.w3.org/2000/svg"><title>Pareto chart of annual usage value by item</title>`;
   for (const t of yt) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yb(t)}" y2="${Yb(t)}" stroke="${COLORS.line}"/><text x="${m.l - 6}" y="${Yb(t) + 4}" text-anchor="end" class="tick">${t}%</text>`;
   for (const t of [0, 25, 50, 75, 100]) s += `<text x="${W - m.r + 6}" y="${Yc(t) + 4}" class="tick" fill="${COLORS.ink2}">${t}%</text>`;
-  for (const c of [aCut, bCut]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yc(c)}" y2="${Yc(c)}" stroke="${COLORS.ink2}" stroke-dasharray="3 5" opacity=".6"/>`;
+  [[aCut, "A limit"], [bCut, "B limit"]].forEach(([c, l]) => {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yc(c)}" y2="${Yc(c)}" stroke="${COLORS.ink2}" stroke-dasharray="3 5" opacity=".6"/>`;
+    s += `<text x="${W - m.r - 4}" y="${Yc(c) + 15}" text-anchor="end" class="note" fill="${COLORS.ink2}">${l} ${c}%</text>`;
+  });
   rows.forEach((r, i) => {
     const x = m.l + i * bw, h = H - m.b - Yb(r.share);
     s += `<rect x="${x + bw * 0.12}" y="${Yb(r.share)}" width="${bw * 0.76}" height="${Math.max(0, h)}" fill="${col[r.class]}"><title>${esc(r.name)}: ${r.share.toFixed(1)}% of value, class ${r.class}</title></rect>`;
@@ -136,7 +139,7 @@ export function paretoChart(rows, aCut, bCut, size = {}) {
   rows.forEach((r, i) => { s += `<circle cx="${m.l + i * bw + bw / 2}" cy="${Yc(r.cumulative)}" r="2.6" fill="${COLORS.ink}"/>`; });
   s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${COLORS.ink2}"/>`;
   s += `<text x="${m.l - 36}" y="${(m.t + H - m.b) / 2}" transform="rotate(-90 ${m.l - 36} ${(m.t + H - m.b) / 2})" text-anchor="middle" class="axis">Share of yearly value (bars)</text>`;
-  s += `<text x="${W - 6}" y="${(m.t + H - m.b) / 2}" transform="rotate(90 ${W - 6} ${(m.t + H - m.b) / 2})" text-anchor="middle" class="axis">Cumulative share (line)</text>`;
+  s += `<text x="${W - 12}" y="${(m.t + H - m.b) / 2}" transform="rotate(90 ${W - 12} ${(m.t + H - m.b) / 2})" text-anchor="middle" class="axis">Cumulative share (line)</text>`;
   s += "</svg>";
   return s;
 }
